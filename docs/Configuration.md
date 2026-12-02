@@ -10,7 +10,7 @@ All configuration is environment-variable driven and read exactly once, at modul
 | --- | --- | --- | --- |
 | `ARANGO_URL` | `http://127.0.0.1:18529` | `ARANGO_URL` | Passed directly to `arangojs`'s `Database` constructor as `url`. |
 | `ARANGO_USER` | `root` | `ARANGO_USER` | Basic-auth username for ArangoDB. |
-| `ARANGO_ROOT_PASSWORD` | `password` | `ARANGO_PASSWORD` | **Env var name and config key name differ.** Basic-auth password for ArangoDB. |
+| `ARANGO_ROOT_PASSWORD` | `password` | `ARANGO_PASSWORD` | **Env var name and config key name differ.** Basic-auth password for ArangoDB. When unset, `ARANGO_PASSWORD_IS_DEFAULT` is `true` and `startService()` logs a warning at startup (the service still runs). |
 | `ARANGO_DB_NAME` | `ingenium` | `ARANGO_DB_NAME` | ArangoDB database name. |
 | `ES_HOST` | `127.0.0.1` | `ES_HOST` | Elasticsearch host (no scheme). |
 | `ES_PORT` | `19200` | `ES_PORT` | Parsed with `parseInt`; see "Numeric parsing" below. |
