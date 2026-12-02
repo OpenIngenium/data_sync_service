@@ -35,6 +35,7 @@ describe('config/config.js', () => {
     expect(config.ARANGO_URL).toBe('http://127.0.0.1:18529');
     expect(config.ARANGO_USER).toBe('root');
     expect(config.ARANGO_PASSWORD).toBe('password');
+    expect(config.ARANGO_PASSWORD_IS_DEFAULT).toBe(true);
     expect(config.ARANGO_DB_NAME).toBe('ingenium');
     expect(config.ARANGO_COLLECTION_NAMES).toEqual(['element', 'procedureElement']);
     expect(config.ES_HOST).toBe('127.0.0.1');
@@ -64,6 +65,7 @@ describe('config/config.js', () => {
     expect(config.ARANGO_URL).toBe('http://arango:8529');
     expect(config.ARANGO_USER).toBe('admin');
     expect(config.ARANGO_PASSWORD).toBe('secret');
+    expect(config.ARANGO_PASSWORD_IS_DEFAULT).toBe(false);
     expect(config.ARANGO_DB_NAME).toBe('testdb');
     expect(config.ES_HOST).toBe('es-host');
     expect(config.ES_PORT).toBe(9200);
