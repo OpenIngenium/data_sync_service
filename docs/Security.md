@@ -11,7 +11,7 @@ The service has **no inbound network surface**: no HTTP server, no listening soc
 ## Credentials
 
 - ArangoDB credentials (`ARANGO_USER`, `ARANGO_ROOT_PASSWORD`) are read from environment variables in `config/config.js` and passed as HTTP basic auth to `arangojs`'s `Database` constructor (`db/db.js`, `getArangoDb`).
-- **Default credentials, if the corresponding env vars are unset:** `ARANGO_USER=root`, `ARANGO_PASSWORD=password` (the literal string `'password'`, hardcoded in `config/config.js`). These defaults are documented in the root README as example/dev values, but the code will silently use them in any environment where the env vars are not set — there is no startup check that rejects a default/weak credential.
+- **Default credentials, if the corresponding env vars are unset:** `ARANGO_USER=root`, `ARANGO_PASSWORD=password` (the literal string `'password'`, hardcoded in `config/config.js`). These defaults are documented in the root README as example/dev values. When `ARANGO_ROOT_PASSWORD` is unset, `startService()` logs a `WARN` line at startup ("ARANGO_ROOT_PASSWORD is not set: using the default development ArangoDB password...") but still starts; it does not refuse to run. The deployment always sets the variable (`deployment/setup_instance.py` generates it).
 - Credentials are plain `process.env` values. No secrets-manager integration (e.g. Vault, AWS Secrets Manager) is present in this repository.
 
 ## Elasticsearch client has no authentication configured
