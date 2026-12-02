@@ -9,6 +9,7 @@ This page traces the exact, end-to-end behavior of the service from process star
 ```text
 process start (node index.js)
 → startService()
+→ warn if ARANGO_ROOT_PASSWORD is unset (default dev password in use)
 → connect to ArangoDB (retry every 5s; shared 5-min budget)
 → connect to Elasticsearch (retry every 5s; remainder of the same 5-min budget)
 → [if either failed] logger.error(...) → return (process exits naturally, no explicit process.exit)
