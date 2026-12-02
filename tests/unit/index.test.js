@@ -23,6 +23,7 @@ jest.mock('../../config/config', () => ({
   ARANGO_COLLECTION_NAMES: ['element'],
   SYNC_INTERVAL_SECS: 30,
   INIT_SYNC_DELAY_SECS: 60,
+  ARANGO_PASSWORD_IS_DEFAULT: false,
 }));
 
 const { sleep, readLastTimestampsFromES } = require('../../utils/utils');
@@ -77,6 +78,7 @@ describe('index.js', () => {
     expect(logger.info).toHaveBeenCalledWith('ES Connected');
     expect(initialSync).toHaveBeenCalledWith({ element: 't0' }, expect.any(Object), expect.any(Object), ['element']);
     expect(incrementalSync).toHaveBeenCalledTimes(1);
+    expect(logger.warn).not.toHaveBeenCalledWith(expect.stringContaining('ARANGO_ROOT_PASSWORD'));
   });
 
   test('logs and continues when incrementalSync throws inside the loop', async () => {
@@ -135,6 +137,57 @@ describe('index.js', () => {
     );
     expect(logger.error).toHaveBeenCalledWith('Failed to connect to ElasticSearch. Exiting...');
     expect(initialSync).not.toHaveBeenCalled();
+  });
+});
+
+describe('index.js default ArangoDB password warning', () => {
+  test('warns at startup and still syncs when ARANGO_ROOT_PASSWORD is not set', async () => {
+    jest.resetModules();
+
+    const loggerMock = { info: jest.fn(), warn: jest.fn(), error: jest.fn() };
+    const initialSyncMock = jest.fn().mockResolvedValue({});
+
+    jest.doMock('../../utils/utils', () => ({
+      sleep: jest.fn().mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error('stop')),
+      readLastTimestampsFromES: jest.fn().mockResolvedValue({}),
+    }));
+    jest.doMock('../../utils/logger', () => loggerMock);
+    jest.doMock('../../db/db', () => ({
+      getArangoDb: jest.fn().mockResolvedValue({ exists: jest.fn().mockResolvedValue(true) }),
+      getEsClient: jest.fn().mockResolvedValue({ ping: jest.fn().mockResolvedValue(true) }),
+    }));
+    jest.doMock('../../document/document', () => ({
+      initialSync: initialSyncMock,
+      incrementalSync: jest.fn().mockResolvedValue({}),
+    }));
+    jest.doMock('../../config/config', () => ({
+      ARANGO_COLLECTION_NAMES: ['element'],
+      SYNC_INTERVAL_SECS: 30,
+      INIT_SYNC_DELAY_SECS: 60,
+      ARANGO_PASSWORD_IS_DEFAULT: true,
+    }));
+
+    jest.spyOn(global, 'setTimeout').mockImplementation((fn) => {
+      fn();
+      return 0;
+    });
+
+    let indexModule;
+    jest.isolateModules(() => {
+      indexModule = require('../../index');
+    });
+
+    await expect(indexModule.startService()).rejects.toThrow('stop');
+
+    expect(loggerMock.warn).toHaveBeenCalledWith(expect.stringContaining('ARANGO_ROOT_PASSWORD is not set'));
+    expect(initialSyncMock).toHaveBeenCalled();
+
+    jest.dontMock('../../utils/utils');
+    jest.dontMock('../../utils/logger');
+    jest.dontMock('../../db/db');
+    jest.dontMock('../../document/document');
+    jest.dontMock('../../config/config');
+    jest.restoreAllMocks();
   });
 });
 
