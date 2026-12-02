@@ -3,13 +3,17 @@ const { sleep, readLastTimestampsFromES } = require('./utils/utils');
 const logger = require('./utils/logger');
 const { getArangoDb, getEsClient } = require('./db/db');
 const { initialSync, incrementalSync } = require('./document/document');
-const { ARANGO_COLLECTION_NAMES, SYNC_INTERVAL_SECS, INIT_SYNC_DELAY_SECS } = require('./config/config');
+const { ARANGO_COLLECTION_NAMES, SYNC_INTERVAL_SECS, INIT_SYNC_DELAY_SECS, ARANGO_PASSWORD_IS_DEFAULT } = require('./config/config');
 
 async function sleepMilisecs(miliSecs) {
   await new Promise(resolve => setTimeout(resolve, miliSecs));
 }
 
 async function startService() {
+  if (ARANGO_PASSWORD_IS_DEFAULT) {
+    logger.warn('ARANGO_ROOT_PASSWORD is not set: using the default development ArangoDB password. Set ARANGO_ROOT_PASSWORD for any shared or production deployment.');
+  }
+
   let arangoDb = null;
   let esClient = null;
 
