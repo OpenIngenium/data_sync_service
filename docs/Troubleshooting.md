@@ -12,6 +12,10 @@ These are the exact `logger.error` messages `index.js` emits when a connection i
 - **Remember the shared timer:** because both retry loops share one 5-minute clock (not 5 minutes each), a slow-to-connect ArangoDB instance reduces how long the service will retry Elasticsearch afterward. If you see the ArangoDB message appear quickly followed by the Elasticsearch message with very few retry attempts logged, the budget may have been mostly consumed by ArangoDB retries.
 - **After this message, the process exits on its own** (no explicit `process.exit`) — it will not attempt to reconnect again unless the whole process is restarted (e.g. by a container orchestrator's restart policy).
 
+## Startup warning: "ARANGO_ROOT_PASSWORD is not set: using the default development ArangoDB password..."
+
+`ARANGO_ROOT_PASSWORD` is not in the environment, so the service is logging in with the development default (`password`). It keeps running. **Fix:** set `ARANGO_ROOT_PASSWORD` (the deployment does this through `ing_secrets.sh`). If ArangoDB uses a different password, the "Failed to connect to ArangoDB" retries below follow.
+
 ## Repeated `logger.warn` lines: "Trial: N. Failed to connect to ArangoDB:" / "...ElasticSearch:"
 
 Expected during startup if the datastore isn't reachable yet — these are retried every 5 seconds. If they continue for the full retry budget, the "Exiting..." error above will follow. Check basic network reachability and credentials for the relevant datastore.

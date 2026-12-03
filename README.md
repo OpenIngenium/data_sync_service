@@ -101,7 +101,7 @@ All configuration is provided via environment variables, read in `config/config.
 | --- | --- | --- |
 | `ARANGO_URL` | `http://127.0.0.1:18529` | ArangoDB connection URL |
 | `ARANGO_USER` | `root` | ArangoDB username |
-| `ARANGO_ROOT_PASSWORD` | `password` | ArangoDB password |
+| `ARANGO_ROOT_PASSWORD` | `password` | ArangoDB password. The default is for local development only: when it is unset the service logs a startup warning. Always set it in shared or production deployments |
 | `ARANGO_DB_NAME` | `ingenium` | ArangoDB database name |
 | `ES_HOST` | `127.0.0.1` | Elasticsearch host |
 | `ES_PORT` | `19200` | Elasticsearch port |

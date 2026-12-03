@@ -13,6 +13,7 @@ module.exports = {
     ARANGO_URL: process.env.ARANGO_URL || 'http://127.0.0.1:18529',
     ARANGO_USER: process.env.ARANGO_USER || 'root',
     ARANGO_PASSWORD: process.env.ARANGO_ROOT_PASSWORD || 'password',
+    ARANGO_PASSWORD_IS_DEFAULT: !process.env.ARANGO_ROOT_PASSWORD,
     ARANGO_DB_NAME: process.env.ARANGO_DB_NAME || 'ingenium',
     ARANGO_COLLECTION_NAMES: ['element', 'procedureElement'],
     ES_HOST: process.env.ES_HOST || '127.0.0.1',
@@ -30,6 +31,7 @@ module.exports = {
 - `ARANGO_COLLECTION_NAMES` and `LOG_LEVEL` are **not** environment-configurable — they are literal values in the module.
 - `SYNC_CHUNK_SIZE` reads from `process.env.INIT_SYNC_CHUNK_SIZE`, the *same* env var as `INIT_SYNC_CHUNK_SIZE`. There is no separate `SYNC_CHUNK_SIZE` env var (confirmed by `tests/unit/config.test.js`, which asserts this explicitly as a "known quirk").
 - The env var is named `ARANGO_ROOT_PASSWORD` but the exported config key is `ARANGO_PASSWORD` — the naming diverges between the environment and the internal config object.
+- `ARANGO_PASSWORD_IS_DEFAULT` is `true` when `ARANGO_ROOT_PASSWORD` is unset; `index.js` uses it to log a startup warning.
 - Numeric env vars use the pattern `isNaN(parseInt(x)) ? default : parseInt(x)`. Because `parseInt` parses leading digits and ignores trailing non-numeric characters, a value like `"20abc"` resolves to `20`, not the default — invalid-looking values are not always rejected.
 
 ## `db/db.js`
@@ -139,5 +141,5 @@ const logger = createLogger({
 **Purpose:** process entry point and orchestrator. See [Data Flow](./Data-Flow.md) for the full startup sequence and [Error Handling](./Error-Handling.md) for its try/catch boundaries.
 
 - **`sleepMilisecs(miliSecs)`** — a second, separate sleep helper (distinct from `utils/utils.js`'s `sleep`), used only inside the connection-retry loops. Exported for testability.
-- **`startService()`** — the orchestrator described in [Architecture](./Architecture.md#control-flow-startup--steady-state). Exported for testability.
+- **`startService()`** — the orchestrator described in [Architecture](./Architecture.md#control-flow-startup--steady-state). Its first step logs a warning when `ARANGO_PASSWORD_IS_DEFAULT` is `true`. Exported for testability.
 - Entry-point guard: `if (require.main === module) { startService(); }` — this line is marked `/* istanbul ignore next */` in the source and is only exercised when the file is run directly (`node index.js` / `npm start`), not under Jest.

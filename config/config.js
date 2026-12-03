@@ -2,6 +2,8 @@ module.exports = {
     ARANGO_URL: process.env.ARANGO_URL || 'http://127.0.0.1:18529',
     ARANGO_USER: process.env.ARANGO_USER || 'root',
     ARANGO_PASSWORD: process.env.ARANGO_ROOT_PASSWORD || 'password',
+    // true when ARANGO_ROOT_PASSWORD is unset and the development default above is used
+    ARANGO_PASSWORD_IS_DEFAULT: !process.env.ARANGO_ROOT_PASSWORD,
     ARANGO_DB_NAME: process.env.ARANGO_DB_NAME || 'ingenium',
     ARANGO_COLLECTION_NAMES: ['element', 'procedureElement'],
     ES_HOST: process.env.ES_HOST || '127.0.0.1',
